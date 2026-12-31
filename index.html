@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Koma — Leitor de HQs e Mangás em PDF</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#101012" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Koma" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e5484d'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='18' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Leitor simples, rápido e elegante de HQs, quadrinhos e mangás em PDF direto no navegador." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-DkL4C6Om.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Co56b_cl.css">
+</head>
+<body>
+  <!-- LIBRARY VIEW -->
+  <div id="library-view" class="library-view">
+    <header class="lib-header">
+      <div class="lib-header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">K</div>
+          <div>
+            <h1 class="brand-title">Koma</h1>
+            <p class="brand-sub">Leitor de HQs e Mangás em PDF</p>
+          </div>
+        </div>
+
+        <div class="lib-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="search" placeholder="Buscar na estante..." autocomplete="off" />
+          </div>
+          <label class="btn btn-primary" for="file-input">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Adicionar PDFs</span>
+          </label>
+          <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+        </div>
+      </div>
+    </header>
+
+    <main class="lib-main">
+      <!-- Dropzone / Empty or Compact Banner -->
+      <section id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Arraste arquivos PDF aqui ou clique para selecionar">
+        <div class="drop-zone-content">
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+          </div>
+          <div class="drop-text">
+            <h2>Arraste suas HQs em PDF para cá</h2>
+            <p>Tudo fica salvo localmente no seu navegador — nada é enviado para servidores. Você também pode abrir vários PDFs de uma vez.</p>
+          </div>
+          <div class="drop-buttons">
+            <button type="button" id="btn-pick-files" class="btn btn-primary">Escolher arquivos PDF</button>
+            <button type="button" id="btn-load-demo" class="btn btn-ghost">Testar com HQ de demonstração</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status bar when importing -->
+      <div id="import-status" class="import-status hidden" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="import-status-text">Carregando HQ...</span>
+      </div>
+
+      <!-- Shelf Section -->
+      <section id="shelf-section" class="shelf-section hidden">
+        <div class="shelf-header">
+          <div class="shelf-title-group">
+            <h2>Sua Estante</h2>
+            <span id="shelf-count" class="count-pill">0 HQs</span>
+          </div>
+          <div class="shelf-controls">
+            <select id="sort-select" class="select-control" aria-label="Ordenar estante">
+              <option value="recent">Lidas recentemente</option>
+              <option value="added">Adicionadas recentemente</option>
+              <option value="title">Ordem alfabética (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="comic-grid" class="comic-grid"></div>
+        <p id="empty-search" class="empty-search hidden">Nenhuma HQ encontrada com esse nome.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- READER VIEW -->
+  <div id="reader-view" class="reader-view hidden" data-theme="dark">
+    <!-- Top Bar -->
+    <header id="reader-topbar" class="reader-topbar">
+      <div class="topbar-left">
+        <button id="btn-back" class="icon-btn" title="Voltar à estante (Esc)" aria-label="Voltar à estante">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="btn-label">Estante</span>
+        </button>
+        <div class="reader-meta">
+          <span id="reader-title" class="reader-title">Carregando...</span>
+          <span id="reader-page-badge" class="reader-page-badge">1 / 1</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Layout Mode -->
+        <div class="segmented" role="group" aria-label="Modo de leitura">
+          <button id="mode-single" class="seg-btn active" data-mode="single" title="Página única (1)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1.5"/></svg>
+            <span class="hide-sm">Única</span>
+          </button>
+          <button id="mode-double" class="seg-btn" data-mode="double" title="Página dupla (2)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="9" height="16" rx="1"/><rect x="13" y="4" width="9" height="16" rx="1"/></svg>
+            <span class="hide-sm">Dupla</span>
+          </button>
+          <button id="mode-vertical" class="seg-btn" data-mode="vertical" title="Rolagem vertical / Webtoon (3)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="8" rx="1"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            <span class="hide-sm">Vertical</span>
+          </button>
+        </div>
+
+        <!-- Reading Direction -->
+        <button id="btn-direction" class="icon-btn" title="Alternar direção Ocidental / Mangá (M)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <span id="direction-label" class="btn-label">HQ</span>
+        </button>
+
+        <!-- Fit Mode -->
+        <button id="btn-fit" class="icon-btn" title="Alternar ajuste à altura / largura">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+          <span id="fit-label" class="btn-label">Altura</span>
+        </button>
+
+        <!-- Zoom -->
+        <div class="zoom-group hide-xs">
+          <button id="btn-zoom-out" class="icon-btn compact" title="Diminuir zoom (-)" aria-label="Diminuir zoom">−</button>
+          <button id="btn-zoom-reset" class="zoom-readout" title="Resetar zoom (0)">100%</button>
+          <button id="btn-zoom-in" class="icon-btn compact" title="Aumentar zoom (+)" aria-label="Aumentar zoom">+</button>
+        </div>
+
+        <!-- Theme -->
+        <button id="btn-theme" class="icon-btn compact" title="Alternar fundo de leitura" aria-label="Alternar fundo">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        <!-- Thumbnails -->
+        <button id="btn-thumbs" class="icon-btn compact" title="Miniaturas das páginas (T)" aria-label="Miniaturas">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </button>
+
+        <!-- Fullscreen -->
+        <button id="btn-fullscreen" class="icon-btn compact" title="Tela cheia (F)" aria-label="Tela cheia">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Thumbnails Drawer -->
+    <aside id="thumbs-drawer" class="thumbs-drawer hidden" aria-label="Miniaturas das páginas">
+      <div class="thumbs-header">
+        <span>Páginas</span>
+        <button id="btn-close-thumbs" class="icon-btn compact" aria-label="Fechar miniaturas">✕</button>
+      </div>
+      <div id="thumbs-list" class="thumbs-list"></div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main id="reader-stage" class="reader-stage" tabindex="0">
+      <div id="reader-loading" class="reader-loading hidden">
+        <span class="spinner lg"></span>
+        <span>Renderizando página...</span>
+      </div>
+
+      <!-- Page container (single / double) -->
+      <div id="page-spread" class="page-spread"></div>
+
+      <!-- Vertical scroll container -->
+      <div id="vertical-feed" class="vertical-feed hidden"></div>
+
+      <!-- Floating edge navigation buttons (desktop) -->
+      <button id="nav-prev" class="edge-nav edge-nav-left" aria-label="Página anterior" title="Página anterior">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button id="nav-next" class="edge-nav edge-nav-right" aria-label="Próxima página" title="Próxima página">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer id="reader-bottombar" class="reader-bottombar">
+      <div class="bottombar-inner">
+        <button id="btn-prev-page" class="icon-btn compact" title="Página anterior" aria-label="Página anterior">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div class="scrubber-wrap">
+          <input id="page-scrubber" type="range" min="1" max="1" value="1" aria-label="Ir para página" />
+        </div>
+
+        <button id="btn-next-page" class="icon-btn compact" title="Próxima página" aria-label="Próxima página">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div class="page-jump">
+          <input id="page-number-input" type="number" min="1" value="1" aria-label="Número da página" />
+          <span id="page-total-label">/ 1</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+</body>
+</html>
