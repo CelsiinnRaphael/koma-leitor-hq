@@ -1,0 +1,17 @@
+{
+  "name": "leitor-hq",
+  "version": "1.0.0",
+  "description": "Koma — Leitor simples e rápido de HQs e Mangás em PDF",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5173"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
